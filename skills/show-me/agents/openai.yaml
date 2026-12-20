@@ -1,0 +1,6 @@
+interface:
+  display_name: "Show Me"
+  short_description: "Explain code and concepts with compact visuals"
+  default_prompt: "Use $show-me to visualize the current topic with the smallest useful diagram or code sketch."
+policy:
+  allow_implicit_invocation: false

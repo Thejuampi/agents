@@ -1,0 +1,6 @@
+interface:
+  display_name: "BMAD"
+  short_description: "Run curated BMAD workflows in any repository"
+  default_prompt: "Use $bmad to run the full curated delivery flow, or name one stage explicitly."
+policy:
+  allow_implicit_invocation: false

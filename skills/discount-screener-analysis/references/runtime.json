@@ -1,0 +1,8 @@
+{
+  "python": "C:\\Python314\\python.exe",
+  "bridge": "G:\\dev\\repos\\discount_screener\\scripts\\agent-analysis\\bridge.py",
+  "source_args": [
+    "--db",
+    "C:\\Users\\Juan\\AppData\\Roaming\\com.discountscreener.windows\\history.sqlite"
+  ]
+}

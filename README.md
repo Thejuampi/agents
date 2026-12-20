@@ -24,7 +24,7 @@ One source of truth: Markdown under `agents/` and `commands/`. The Makefile only
 cd path\to\agents
 
 make list                    # agents + commands
-make install-personal        # Claude + Grok + Codex (recommended)
+make install-personal        # Claude + Grok + Codex + OpenCode (recommended)
 # after any edit to agents/ or commands/:
 make sync-personal
 ```
@@ -245,6 +245,8 @@ agents/           # canonical agent prompts
 commands/         # slash / skill entrypoints
 adapters/         # harness notes (claude, grok, codex, opencode, vscode)
 install/          # PowerShell projectors
+skills/           # canonical skill folders (pstack + personal) -> ~/.config/opencode/skills
+opencode/         # personal OpenCode config (poteto-agent, AGENTS.md, pstack-models.md, opencode.jsonc template)
 claude/           # the stop guard: a Stop hook that sends an early finish back
 Makefile          # install / sync targets
 AGENTS.md         # rules for editing this repo
@@ -277,11 +279,12 @@ make install-codex-global    # ~/.codex/agents + ~/.agents/skills
 
 make install-claude TARGET=C:/path/to/project
 make install-grok   TARGET=C:/path/to/project
-make install-opencode        # in-repo OpenCode references
+make install-opencode        # in-repo OpenCode references + .opencode/skills projection
+make install-opencode-global # personal: skills/ -> ~/.config/opencode/skills + opencode/ config files
 make list
 make help
 
-make verify-sync             # drift check: regenerated projections vs. live ~/.claude, ~/.grok, ~/.codex, ~/.agents — exits non-zero on drift, IN SYNC/DRIFT/NOT INSTALLED per harness
+make verify-sync             # drift check: regenerated projections vs. live ~/.claude, ~/.grok, ~/.codex, ~/.agents — exits non-zero on drift, IN SYNC/DRIFT/NOT INSTALLED per harness. OpenCode drift is checked separately by `skills/setup-pstack/scripts/verify-pstack.ps1` (not by verify-sync).
 ```
 
 | Harness | Personal install |
@@ -289,7 +292,7 @@ make verify-sync             # drift check: regenerated projections vs. live ~/.
 | **Claude Code** | `~/.claude/skills/<name>/SKILL.md` + `~/.claude/agents/<name>.md` |
 | **Grok Build** | `~/.grok/skills/<name>/SKILL.md` — also reads Claude Code's skills/agents/instructions natively, zero config (see `adapters/grok.md`); no separate role-definition dump |
 | **Codex** | `~/.codex/agents/*.toml` (`name`/`description`/**`model`**/**`model_reasoning_effort`**/`sandbox_mode`/`developer_instructions`) + `~/.agents/skills/` + `~/.codex/prompts/*.md` (deprecated by Codex, kept one more cycle with a banner) |
-| **OpenCode** | In-repo references (see `adapters/opencode.md`) |
+| **OpenCode** | In-repo references + `.opencode/skills` projection; global `make install-opencode-global` -> `~/.config/opencode/skills` (see `adapters/opencode.md`) |
 | **VS Code** | Project `.github/agents/*.agent.md` (roles) + `.github/prompts/*.prompt.md` (entrypoints) + exactly one always-on `.github/instructions/*.instructions.md` file (Principles table only) |
 
 Every path above exists after a real sync: confirmed for Claude Code/Grok/Codex/OpenCode/VS Code via task 7.6a's in-session `make sync` / `make sync-opencode` / `make install-codex-global` / `make install-grok-global` run; Claude Code's **personal** (`~/.claude`) tree specifically is `~/.claude/agents`/`~/.claude/skills` **pending task 7.6b** (deferred until after this session's retro — see Continuity section above), stated as such rather than implied complete. `docs/harness-conformance.md` is the row-by-row proof ledger.

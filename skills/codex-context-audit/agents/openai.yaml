@@ -1,0 +1,6 @@
+interface:
+  display_name: "Codex Context Audit"
+  short_description: "Audit and safely clean up Codex context sources"
+  default_prompt: "Use $codex-context-audit to audit my Codex context sources and recommend evidence-backed cleanup."
+policy:
+  allow_implicit_invocation: false

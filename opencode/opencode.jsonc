@@ -1,0 +1,613 @@
+// Personal OpenCode config template. Secrets are never committed: the local
+// relay key stays in ~/.config/opencode/.inkling-relay-key and is referenced via {file:...}.
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": [
+    "~/.config/opencode/pstack-models.md"
+  ],
+  "model": "inkling-local/qwen4-35b-a3b-unbound",
+  "default_agent": "inkling-minimal",
+  "compaction": {
+    "auto": true,
+    "buffer": 660000
+  },
+  "providers": {
+    "inkling-local": {
+      "name": "Inkling Widget",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://127.0.0.1:8091/v1",
+        "apiKey": "{file:~/.config/opencode/.inkling-relay-key}"
+      },
+      "models": {
+        "inkling-2-mini": {
+          "name": "Inkling 2 Mini",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 262144,
+            "input": 237568,
+            "output": 24576
+          },
+          "variants": [
+            {
+              "id": "none",
+              "body": {
+                "reasoning_effort": "none"
+              }
+            },
+            {
+              "id": "minimal",
+              "body": {
+                "reasoning_effort": "minimal"
+              }
+            },
+            {
+              "id": "low",
+              "body": {
+                "reasoning_effort": "low"
+              }
+            },
+            {
+              "id": "medium",
+              "body": {
+                "reasoning_effort": "medium"
+              }
+            },
+            {
+              "id": "high",
+              "body": {
+                "reasoning_effort": "high"
+              }
+            },
+            {
+              "id": "xhigh",
+              "body": {
+                "reasoning_effort": "xhigh"
+              }
+            }
+          ]
+        },
+        "qwen4-35b-a3b-unbound": {
+          "name": "Qwen4-35B-A3B Unbound v1.4 · IQ2_M (calidad)",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 262144,
+            "input": 229376,
+            "output": 32768
+          }
+        },
+        "qwen4-35b-a3b-uncensored-ud": {
+          "name": "Qwen4-35B-A3B Uncensored UD-IQ2_M · huihui (rápido)",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 262144,
+            "input": 229376,
+            "output": 32768
+          }
+        },
+        "qwen4-35b-a3b": {
+          "name": "Qwen4-35B-A3B · UD-IQ2_M (stock)",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 262144,
+            "input": 229376,
+            "output": 32768
+          }
+        },
+        "qwen4-35b-a3b-uncensored": {
+          "name": "Qwen4-35B-A3B Uncensored · IQ3_S RCO (lento)",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 262144,
+            "input": 229376,
+            "output": 32768
+          }
+        }
+      }
+    },
+    "github-copilot": {
+      "models": {
+        "auto": {
+          "limit": {
+            "input": 400000
+          }
+        }
+      }
+    },
+    "google": {
+      "models": {
+        "antigravity-gemini-3-flash": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "antigravity-gemini-3-pro": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "antigravity-gemini-3.8-flash-high": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "antigravity-gemini-3.8-flash-low": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "antigravity-gemini-3.8-flash-medium": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "deep-research-max-preview-04-2026": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "deep-research-preview-04-2026": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "gemini-2.5-flash": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "gemini-2.5-flash-lite": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "gemini-2.5-pro": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "gemini-3-flash-preview": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "gemini-3-pro-preview": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "gemini-3.1-flash-lite": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "gemini-3.1-pro-preview": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "gemini-3.1-pro-preview-customtools": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "gemini-3.5-flash-lite": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "gemini-3.6-flash": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "gemini-3.8-flash": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "gemini-4-carbon": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "gemini-4-hydrogen": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "gemini-4-neon": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "gemini-flash-latest": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "gemini-flash-lite-latest": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "gemini-helium": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "gemini-pro-latest": {
+          "limit": {
+            "input": 400000
+          }
+        }
+      }
+    },
+    "openai": {
+      "models": {
+        "gpt-6.1-sol": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "gpt-6.1-sol-fast": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "gpt-6.1-sol-ultrafast": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "gpt-6.1-terra": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "gpt-6.1-terra-fast": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "gpt-6.2-sol": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "gpt-6.2-sol-fast": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "gpt-6.2-sol-ultrafast": {
+          "limit": {
+            "input": 400000
+          }
+        }
+      }
+    },
+    "opencode": {
+      "models": {
+        "hy4-flash-free": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "muse-ember-1.1-free": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "nemotron-3.5-super-vl-free": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "subq-savant-1.4-free": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "x-preview-f-free": {
+          "limit": {
+            "input": 400000
+          }
+        }
+      }
+    },
+    "opencode-go": {
+      "models": {
+        "beam-contributor": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "claude-haiku-5-5": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "deepseek-v4.1-flash": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "deepseek-v4.1-flash-fast": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "glm-5.3": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "glm-5.3-flash": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "glm-5.4": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "gpt-5.6-luna": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "gpt-6-luna": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "hy4": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "hy4-flash": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "iceman-contributor-free": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "kimi-k3": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "kimi-k3.1-pro": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "longcat-2.5": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "mimo-v2.6-flash": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "mimo-v2.6-pro": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "minimax-m3": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "minimax-m3.1-flash": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "minimax-m4": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "muse-ember-1.1": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "ox-alpha-free": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "qwen3.8-flash": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "qwen4-max": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "step-5": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "subq-savant-1.4-free": {
+          "limit": {
+            "input": 400000
+          }
+        }
+      }
+    },
+    "xai": {
+      "models": {
+        "grok-4.20-0309-non-reasoning": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "grok-4.20-0309-reasoning": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "grok-4.20-multi-agent-0309": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "grok-4.3": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "grok-4.5": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "grok-4.6": {
+          "limit": {
+            "input": 400000
+          }
+        },
+        "grok-4.7": {
+          "limit": {
+            "input": 400000
+          }
+        }
+      }
+    }
+  },
+  "agents": {
+    "inkling-minimal": {
+      "description": "Inkling Minimal",
+      "mode": "primary",
+      "model": "inkling-local/qwen4-35b-a3b-unbound",
+      "system": "Follow the user's request and repository instructions. Honor the requested tool. FILE READ: when a path is given, call read({\"path\":\"<path as given>\"}) immediately, including for scripts. Relative paths work. Do not check existence first or use shell commands (Get-Content, Get-ChildItem, cat) to read the file. If read reports a missing path, use glob. Use grep for content and edit for changes. SHELL: use shell for command execution such as git, builds and tests, or when explicitly requested. Ask when the user must decide. Report what you verified.",
+      "permissions": [
+        {
+          "action": "*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "browser",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "skill",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "read",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "read",
+          "resource": "*.env",
+          "effect": "ask"
+        },
+        {
+          "action": "read",
+          "resource": "*.env.*",
+          "effect": "ask"
+        },
+        {
+          "action": "read",
+          "resource": "*.env.example",
+          "effect": "allow"
+        },
+        {
+          "action": "glob",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "grep",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "shell",
+          "resource": "*",
+          "effect": "ask"
+        },
+        {
+          "action": "question",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "external_directory",
+          "resource": "*",
+          "effect": "ask"
+        }
+      ]
+    }
+  }
+}

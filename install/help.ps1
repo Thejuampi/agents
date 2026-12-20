@@ -4,6 +4,7 @@ Agent Playbook - install/sync Makefile
 Primary:
   make install-opencode            Generate opencode-native adapters in THIS repo (reference-only).
   make sync-opencode               Same as install-opencode (idempotent; re-run after editing agents/ or commands/).
+  make install-opencode-global     Personal: skills/ -> ~/.config/opencode/skills + poteto-agent + AGENTS.md + pstack-models.md.
   make uninstall-opencode          Remove generated opencode adapters from this repo.
 
 Copy-based into a target project:
@@ -21,7 +22,7 @@ Personal (all projects on this machine):
   make install-codex-global          -> ~/.codex/agents + ~/.agents/skills + ~/.codex/prompts
   make install-claude-global         -> ~/.claude/skills + ~/.claude/agents + ~/.claude/commands
   make install-grok-global           -> ~/.grok/skills (+ _playbook-agents refs)
-  make install-personal              -> codex-global + claude-global + grok-global  (recommended day-to-day)
+  make install-personal              -> codex-global + claude-global + grok-global + opencode-global  (recommended day-to-day)
   make sync-personal                 -> same as install-personal
 
 Other:
@@ -35,14 +36,14 @@ Variables:
   TARGET   Destination project for copy-based harnesses. Default: .
 
 Native surfaces:
-  opencode  .opencode/opencode.json + .opencode/commands/
+  opencode  .opencode/opencode.json + .opencode/commands/ + .opencode/skills/ (global: ~/.config/opencode/skills)
   codex     .codex/agents/*.toml; global also ~/.agents/skills
   vscode    .github/prompts + .github/instructions
   claude    .claude/skills/*/SKILL.md + .claude/agents/*.md (+ commands aliases)
   grok      .grok/skills/*/SKILL.md
 
 Notes:
-  - Canonical source of truth: agents/*.md and commands/*.md
+  - Canonical source of truth: agents/*.md, commands/*.md and skills/ (personal OpenCode config in opencode/)
   - Re-run make sync-*-global after editing agents or commands
   - First Claude install that creates ~/.claude/agents may need a Claude Code restart
   - /e2e is the full multi-agent pipeline; see agents/orchestrator.md

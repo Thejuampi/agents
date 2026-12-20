@@ -1,0 +1,6 @@
+interface:
+  display_name: "Modo Juan"
+  short_description: "Ensayos de valuación en Discount Screener"
+  default_prompt: "Usá $juan-mode para organizar y verificar este ensayo de valuación."
+policy:
+  allow_implicit_invocation: false
