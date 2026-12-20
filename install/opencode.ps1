@@ -1,7 +1,39 @@
-param([string]$Target = '.')
+param([string]$Target = '.', [switch]$Global)
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\common.ps1"
 $Repo = Get-RepoRoot
+
+if ($Global) {
+  # Personal OpenCode install: skills/ is the canonical source; the live
+  # opencode.jsonc is never overwritten (repo copy is a template).
+  $cfgRoot = Join-Path $env:USERPROFILE '.config\opencode'
+  $skillsDst = Join-Path $cfgRoot 'skills'
+  New-Item -ItemType Directory -Path $skillsDst -Force | Out-Null
+  Get-ChildItem (Join-Path $Repo 'skills') -Directory | ForEach-Object {
+    $d = Join-Path $skillsDst $_.Name
+    if (Test-Path $d) { Remove-Item $d -Recurse -Force }
+    Copy-Item $_.FullName $d -Recurse -Force
+  }
+  $agentDstDir = Join-Path $cfgRoot 'agents'
+  New-Item -ItemType Directory -Path $agentDstDir -Force | Out-Null
+  Copy-Item (Join-Path $Repo 'opencode\agents\poteto-agent.md') (Join-Path $agentDstDir 'poteto-agent.md') -Force
+  foreach ($name in @('AGENTS.md', 'pstack-models.md')) {
+    $s = Join-Path $Repo "opencode\$name"; $d = Join-Path $cfgRoot $name
+    if ((Test-Path $d) -and ((Get-FileHash $s).Hash -ne (Get-FileHash $d).Hash)) { Copy-Item $d "$d.bak" -Force }
+    Copy-Item $s $d -Force
+  }
+  $cfgSrc = Join-Path $Repo 'opencode\opencode.jsonc'; $cfgDst = Join-Path $cfgRoot 'opencode.jsonc'
+  if (-not (Test-Path $cfgDst)) {
+    Copy-Item $cfgSrc $cfgDst -Force
+    Write-Host "opencode: installed opencode.jsonc (was missing)"
+  }
+  else {
+    Write-Host "opencode: kept live opencode.jsonc (repo copy is a template; merge manually)"
+  }
+  Write-Host "opencode global: skills + poteto-agent + AGENTS.md + pstack-models.md -> $cfgRoot"
+  Write-Host "opencode: config applies live; run /reload in OpenCode."
+  exit 0
+}
 
 if ([string]::IsNullOrWhiteSpace($Target) -or $Target -eq '.') {
   $TargetPath = $Repo
@@ -80,7 +112,7 @@ foreach ($a in $agents) {
 
 $config = [ordered]@{
   '$schema'    = 'https://opencode.ai/config.json'
-  agent        = $agentObj
+  agents       = $agentObj
 }
 
 $json = $config | ConvertTo-Json -Depth 10
@@ -115,7 +147,21 @@ agent: {AGENT}
   $genFiles += $cpath
 }
 
+# Skills projection: canonical skills/ copied to .opencode/skills (gitignored,
+# regenerated each run; tracked in the manifest so uninstall removes them).
+$skillsSrc = Join-Path $Repo 'skills'
+if (Test-Path $skillsSrc) {
+  $projSkills = Join-Path $OcDir 'skills'
+  if (Test-Path $projSkills) { Remove-Item $projSkills -Recurse -Force }
+  New-Item -ItemType Directory -Path $projSkills -Force | Out-Null
+  Get-ChildItem $skillsSrc -Directory | ForEach-Object {
+    $d = Join-Path $projSkills $_.Name
+    Copy-Item $_.FullName $d -Recurse -Force
+    Get-ChildItem $d -Recurse -File | ForEach-Object { $genFiles += $_.FullName }
+  }
+}
+
 Set-ManifestHarness -Target $TargetPath -Harness 'opencode' -Files $genFiles
 Write-Host "opencode: $($agents.Count) agents, $($commands.Count) commands -> $OcDir"
 Write-Host "opencode: agents reference ../agents/*.md via {file:...}; commands reference @commands/*.md"
-Write-Host "opencode: restart opencode to load."
+Write-Host "opencode: config applies live; run /reload in OpenCode."

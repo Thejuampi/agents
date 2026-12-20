@@ -1,6 +1,7 @@
 .opencode/opencode.json
 .opencode/opencode.json.bak
 .opencode/commands/
+.opencode/skills/
 .agents-sync/
 
 # E2E session artifacts

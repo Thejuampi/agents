@@ -1,7 +1,7 @@
 TARGET ?= .
 PS := pwsh -NoProfile -File
 
-.PHONY: help list install-opencode sync-opencode uninstall-opencode
+.PHONY: help list install-opencode sync-opencode install-opencode-global sync-opencode-global uninstall-opencode
 .PHONY: install-codex sync-codex install-codex-global sync-codex-global install-vscode sync-vscode
 .PHONY: install-claude sync-claude install-claude-global sync-claude-global
 .PHONY: install-grok sync-grok install-grok-global sync-grok-global
@@ -17,6 +17,9 @@ list:
 # opencode: reference-only, in-repo (the primary target).
 install-opencode sync-opencode:
 	@$(PS) install/opencode.ps1 -Target $(TARGET)
+
+install-opencode-global sync-opencode-global:
+	@$(PS) install/opencode.ps1 -Global
 
 uninstall-opencode:
 	@$(PS) install/uninstall-opencode.ps1
@@ -48,9 +51,9 @@ install-grok sync-grok:
 install-grok-global sync-grok-global:
 	@$(PS) install/grok.ps1 -Global
 
-# Personal harnesses used day-to-day (Codex + Claude Code + Grok)
-install-personal sync-personal: install-codex-global install-claude-global install-grok-global
-	@echo "Personal install complete: codex + claude + grok skills/agents."
+# Personal harnesses used day-to-day (Codex + Claude Code + Grok + OpenCode)
+install-personal sync-personal: install-codex-global install-claude-global install-grok-global install-opencode-global
+	@echo "Personal install complete: codex + claude + grok + opencode skills/agents."
 
 # Drift detector (D12): regenerates the personal projections into a temp root
 # and diffs them against ~/.claude, ~/.grok, ~/.codex, ~/.agents (read-only).

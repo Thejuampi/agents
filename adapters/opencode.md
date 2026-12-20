@@ -12,7 +12,7 @@ make install-opencode
 
 This generates two things, both pure references (no content is copied):
 
-- `.opencode/opencode.json` — one `agent` entry per `agents/*.md`, each with
+- `.opencode/opencode.json` — one `agents` entry per `agents/*.md`, each with
   `prompt: "{file:../agents/<name>.md}"`. OpenCode reads the canonical file at load
   time and inlines it into the agent prompt. Agent `mode`/`permission` are derived
   from a small table in `install/common.ps1` (`Get-OpenCodeAgentMeta`); edit there
@@ -30,7 +30,7 @@ of truth. Put personal OpenCode customizations in a root `opencode.jsonc`
 (OpenCode deep-merges it with the generated `.opencode/opencode.json`); do not edit
 the generated file directly, since `sync-opencode` overwrites it.
 
-Restart OpenCode after install or sync — config is loaded once at startup.
+Config applies live in OpenCode V2; run `/reload` after install or sync instead of restarting (opencode.ai/docs/config, retrieved 2026-12-20).
 
 ### Permission keys
 
@@ -120,25 +120,28 @@ Claude/VS Code use, and the deviation from this note is disclosed at that time.
 
 There is **no** `read = 'deny'` on QA. Product-source path deny is policy in `agents/qa.md` (degraded + source-citation process fail when the harness cannot express path-class deny). Eligibility: prefer path deny when OpenCode supports it; else `degraded`.
 
-### Skills: read natively, not duplicated (F-8, task 5.4)
+### Skills: canonical in `skills/`, projected per install (V2, retrieved 2026-12-20)
 
-OpenCode discovers skills and rules from locations it already owns — this repo
-ships **no** `.opencode/skills` directory, because doing so would duplicate what
-OpenCode already finds for free. Per `opencode.ai/docs/skills` and
-`opencode.ai/docs/rules`, the six discovery paths are:
+Canonical skill folders live in `skills/` in this repo (the pstack set vendored
+from the local Codex port of upstream `cursor/plugins` pstack, MIT — see
+`skills/PSTACK-LICENSE.txt` — plus personal skills). `make install-opencode`
+projects them to `.opencode/skills/` (project discovery, generated and
+gitignored); `make install-opencode-global` copies them to
+`~/.config/opencode/skills` together with `opencode/agents/poteto-agent.md`,
+`opencode/AGENTS.md` and `opencode/pstack-models.md`. A live
+`opencode.jsonc` is never overwritten by the global installer.
 
-| # | Path | Kind |
-| --- | --- | --- |
-| 1 | `.claude/skills` | Skills (project) |
-| 2 | `~/.claude/skills` | Skills (personal) |
-| 3 | `.agents/skills` | Skills (project) |
-| 4 | `~/.agents/skills` | Skills (personal) |
-| 5 | `CLAUDE.md` | Rules (project) |
-| 6 | `~/.claude/CLAUDE.md` | Rules (personal) |
-
-This repo's `make install-claude` / `make sync-claude-global` already populate
-`~/.claude/skills/`; OpenCode reads that projection with zero extra work. There is
-no dedicated OpenCode skills projection to keep in sync, and none should be added.
+Per `opencode.ai/docs/skills` (retrieved 2026-12-20), OpenCode V2 discovers
+skills from `~/.config/opencode/skills`, project `.opencode/skills`, and the
+compatibility sources `~/.claude/skills` / `~/.agents/skills` and project
+`.claude/skills` / `.agents/skills`. Invoke skills as `@<id>` in the prompt or
+let the model load advertised ones; the `/` menu lists commands, not skills.
+Preserve upstream invocation frontmatter (`disable-model-invocation`): those
+skills stay out of the model's list by design and appear in the `@` menu for
+explicit user invocation. Do not override it with `opencode/autoinvoke`
+metadata or a same-named command shim. Verify an install by opening the `@`
+menu in the real UI and by running
+`skills/setup-pstack/scripts/verify-pstack.ps1`.
 
 **`AGENTS.md` / `CLAUDE.md` precedence:** OpenCode reads `AGENTS.md` natively as
 project rules (`opencode.ai/docs/rules`) — this is why the generated
@@ -161,7 +164,7 @@ Do not copy anything. Add this repo as a reference in the other project's
   "$schema": "https://opencode.ai/config.json",
   "references": {
     "agents-repo": {
-      "path": "C:/Users/Juan/Documents/agents",
+      "path": "G:/dev/repos/agents",
       "description": "Canonical agent definitions and commands"
     }
   }
@@ -169,7 +172,7 @@ Do not copy anything. Add this repo as a reference in the other project's
 ```
 
 The other project can then `@`-reference files under the `agents-repo` alias.
-Edits made here are visible there on the next OpenCode restart.
+Edits made here are visible there after OpenCode reloads config (`/reload`).
 
 ## Commands: `subtask: true` on leaves only (task 5.3)
 
@@ -199,9 +202,9 @@ at the canonical files; they never duplicate their content.
 | Field | Value |
 | --- | --- |
 | **Spawn path** | OpenCode loads agents via generated `.opencode/opencode.json` entries that `{file:…}`-reference `agents/*.md`. Commands under `.opencode/commands/` reference `commands/*.md`. Orchestrator work is the main chat acting as orchestrator; leaves are OpenCode agents selected by name. |
-| **`resume_supported`** | **`false`** |
-| **Why** | No playbook-documented OpenCode API resumes a prior leaf agent session by id. Config is loaded at startup; agent prompts are re-inlined from files. Do **not** invent a resume API. |
-| **`session_ref`** | Unsupported / `none` unless a future OpenCode version exposes a documented handle (then update this adapter with evidence). |
+| **`resume_supported`** | **`true`** |
+| **Why** | OpenCode V2 follow-up resumes a subagent by its `sessionID` (pstack adapter `docs/harness/opencode.md` in the local pstack port, retrieved 2026-12-20). A follow-up without a sessionID starts a fresh leaf and counts as reconstituted. |
+| **`session_ref`** | Subagent `sessionID` returned at spawn. |
 | **Dead session** | Treat every new agent selection as a new leaf unless the **same main chat** still holds context (main-thread continuity ≠ leaf resume). |
 | **When resume unsupported** | **`reconstituted`** from session artifacts under `.agents/workspace/tmp/e2e/<slug>/` when checklist green; else **`cold_start_waived`** or **BLOCK**. Silent cold start on dependent edges is forbidden. |
 
