@@ -71,7 +71,7 @@ interrogate reviewers: claude-fable-5-2-high, claude-opus-5-5-high-fast, gemini-
 
 ### 6. Verify and confirm
 
-Run `scripts/verify-pstack.ps1` (relative to this skill's folder) and fix every FAIL it reports; each failure names its fix. Then smoke-test execution: from a session that loaded the new rule, spawn one subagent on a role's configured model (not `inherit-parent`) and confirm the effective model. If the provider is unreachable, tell the user "configuration written; execution pending" and name the unreachable endpoint separately from install correctness; `inherit-parent` does not validate the chosen model. Finally tell the user the rule was written and that it applies to new sessions. Re-running this skill updates it.
+Run `scripts/verify-pstack.ps1` (relative to this skill's folder) and fix every FAIL it reports; each failure names its fix. After changing the verifier or the adapter's Paths section, also run `scripts/verify-pstack.tests.ps1`: its negative fixtures (absent/empty canonical root, missing install, old dual-owner adapter line) must fail, so the verifier can never PASS an empty or dual-owner install again. Then smoke-test execution: from a session that loaded the new rule, spawn one subagent on a role's configured model (not `inherit-parent`) and confirm the effective model. If the provider is unreachable, tell the user "configuration written; execution pending" and name the unreachable endpoint separately from install correctness; `inherit-parent` does not validate the chosen model. Finally tell the user the rule was written and that it applies to new sessions. Re-running this skill updates it.
 
 ### 7. Offer a verification skill (optional)
 

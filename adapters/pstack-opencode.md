@@ -35,7 +35,7 @@ In OpenCode, skills are invoked as `@<skill-id>` in the prompt or by the model w
 
 ## Paths
 
-The pstack skills for OpenCode live in `~/.config/opencode/skills` (the OpenCode global source) and in `<pstack>/skills` where `<pstack>` is `C:/Users/Juan/.codex/pstack-codex-0.15.51`. Repository skills go in `.agents/skills`; user skills go in `~/.agents/skills` or `~/.config/opencode/skills`. Resolve resources from the installation, not the discovery junction.
+The pstack skills for OpenCode are canonical in this repo's `skills/` directory and installed to `~/.config/opencode/skills`. That installed folder is the only OpenCode source; do not use a private checkout or the shared agents folder as an alternative source. Resolve resources relative to the installed skill folder, not a discovery junction.
 
 ## Cursor-only features
 

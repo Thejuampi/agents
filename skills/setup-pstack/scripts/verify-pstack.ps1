@@ -108,8 +108,22 @@ if (-not (Test-Path $AdapterPath)) {
   Fail "adapter-path" $AdapterPath "ship adapters/pstack-opencode.md in the repo and install it (make install-opencode-global copies it to ~/.config/opencode/pstack-opencode-adapter.md)"
 } else {
   $adapter = Get-Content $AdapterPath -Raw
-  if ($adapter -match 'skills live in `~/.agents/skills`') {
-    Fail "adapter-path" $AdapterPath "change Paths to prescribe ~/.config/opencode/skills as the OpenCode pstack location"
+  # Semantic prescription check, not a substring hunt for posture: fail when the
+  # adapter positively assigns OpenCode pstack skills to a shared folder, a
+  # project compatibility folder, or a private port checkout. A prohibition
+  # ("do not use X") is fine; these patterns match assignment wording only.
+  $dualOwnerPatterns = @(
+    'skills live in `~/.agents/skills`',
+    '(?i)repository skills go in `\.agents/skills`',
+    '(?i)user skills go in `~/.agents/skills`',
+    '(?i)skills go in `~/.agents/skills`',
+    '(?i)skills are installed in[^\n]*(\.agents/skills|~/\.agents/skills)',
+    '(?i)where `<pstack>` is',
+    'pstack-codex'
+  )
+  $badPattern = @($dualOwnerPatterns | Where-Object { $adapter -match $_ }) | Select-Object -First 1
+  if ($badPattern) {
+    Fail "adapter-path" "$AdapterPath matches dual-owner prescription [$badPattern]" "rewrite Paths to one owner: canonical repo skills/ installed to ~/.config/opencode/skills; no shared folder, no private checkout"
   } elseif ($adapter -notmatch '~/.config/opencode/skills') {
     Fail "adapter-path" $AdapterPath "state ~/.config/opencode/skills as the OpenCode pstack location"
   } else { Write-Output "PASS [adapter-path] adapter prescribes ~/.config/opencode/skills" }
