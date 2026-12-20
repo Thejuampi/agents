@@ -22,6 +22,10 @@ First, read recent commits, reverts, review comments, agent instruction files, a
 3. **Test the behavior.** Fix or delete any test that still passes when the behavior it checks breaks, or that fails when only the internals change.
 4. **Write docs or agent rules last, only for judgment calls.** Nothing fails when an agent skips them.
 
+## Projection and installer ownership
+
+An installer, sync, or projector that redraws generated files into a user-owned tree must be ownership-aware: stage the new tree first and swap only after staging succeeds; delete or replace only files a manifest proves this projector generated; back up an owned file that differs from the last projection instead of deleting it silently; preserve unknown local files and directories; never recursively delete the destination root unless the manifest proves every entry inside it is owned. Prove it with a fixture: an unknown local file survives a re-run, and a modified owned file is backed up before replacement.
+
 ## Fix and prove
 
 Then fix the most frequent classes now, one commit each. Prove each new check fails on a real past mistake. Run the same command locally and in CI. Exceptions go on the offending line with a reason, an expiry date, and a human's approval.

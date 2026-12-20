@@ -5,7 +5,7 @@ PS := pwsh -NoProfile -File
 .PHONY: install-codex sync-codex install-codex-global sync-codex-global install-vscode sync-vscode
 .PHONY: install-claude sync-claude install-claude-global sync-claude-global
 .PHONY: install-grok sync-grok install-grok-global sync-grok-global
-.PHONY: install-personal sync-personal verify-sync
+.PHONY: install-personal sync-personal verify-sync test-opencode
 .PHONY: install sync uninstall all clean
 
 help:
@@ -60,6 +60,12 @@ install-personal sync-personal: install-codex-global install-claude-global insta
 # Exits non-zero on drift. Not a wave-level gate (see install/common.ps1 header).
 verify-sync:
 	@$(PS) install/verify-sync.ps1
+
+# @correct fixtures: verifier must fail absent/empty/dual-owner states, and the
+# in-repo projection must preserve unknown local skill folders.
+test-opencode:
+	@$(PS) skills/setup-pstack/scripts/verify-pstack.tests.ps1
+	@$(PS) install/opencode-projection.tests.ps1
 
 uninstall:
 	@$(PS) install/uninstall.ps1 -Target "$(TARGET)"
