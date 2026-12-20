@@ -4,7 +4,7 @@ description: "Catch the user up on what changed in this chat since their last me
 ---
 
 
-Read the adapter for your harness first (codex.md, claude-code.md, opencode.md) — the pstack docs/harness/ file for your harness. Resolve resources relative to this file's folder.
+Read the [OpenCode adapter](~/.config/opencode/pstack-opencode-adapter.md) first (in this repo: `adapters/pstack-opencode.md`). Resolve resources relative to this file's folder.
 # Ketchup
 
 Catch the user up on what changed in this chat since the last message they wrote before `/ketchup`, and help them understand each change, not only where it stands. Then lay out every call waiting on them so they can make it from your reply alone. Notifications and subagent results are not their messages. Assume the user remembers their last message and nothing after it.

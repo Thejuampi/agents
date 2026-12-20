@@ -4,7 +4,7 @@ description: "Find what a change could break somewhere else before it ships, bey
 ---
 
 
-Read the adapter for your harness first (codex.md, claude-code.md, opencode.md) — the pstack docs/harness/ file for your harness. Resolve resources relative to this file's folder.
+Read the [OpenCode adapter](~/.config/opencode/pstack-opencode-adapter.md) first (in this repo: `adapters/pstack-opencode.md`). Resolve resources relative to this file's folder.
 # Blast radius
 
 Find what a change breaks somewhere else, before it ships. Use for "blast radius of X", "what could this break", or reviewing a small diff you don't trust yet.

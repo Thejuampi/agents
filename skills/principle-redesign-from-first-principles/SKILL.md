@@ -4,7 +4,7 @@ description: "Apply when integrating a new requirement into an existing design."
 ---
 
 
-Read the adapter for your harness first (codex.md, claude-code.md, opencode.md) — the pstack docs/harness/ file for your harness. Resolve resources relative to this file's folder.
+Read the [OpenCode adapter](~/.config/opencode/pstack-opencode-adapter.md) first (in this repo: `adapters/pstack-opencode.md`). Resolve resources relative to this file's folder.
 # Redesign From First Principles
 
 When integrating a change, don't bolt it onto the existing design. Redesign as if the requirement had been a foundational assumption from the start.

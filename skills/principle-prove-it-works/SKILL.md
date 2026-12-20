@@ -4,7 +4,7 @@ description: "Apply after completing a task, before declaring done. Verify again
 ---
 
 
-Read the [OpenCode adapter](C:/Users/Juan/.codex/pstack-codex-0.15.51/docs/harness/opencode.md) first. Resolve resources from `C:/Users/Juan/.codex/pstack-codex-0.15.51/skills/principle-prove-it-works/SKILL.md`.
+Read the [OpenCode adapter](~/.config/opencode/pstack-opencode-adapter.md) first (in this repo: `adapters/pstack-opencode.md`). Resolve resources relative to this file's folder.
 # Prove It Works
 
 Verify every output by checking the real thing directly: run the feature, read the actual value, inspect the diff. Proxies (file mtimes, self-reports, cached output, "it compiles") do not count. When a check fails, suspect the observation method before the system.

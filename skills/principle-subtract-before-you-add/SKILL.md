@@ -4,7 +4,7 @@ description: "Apply when sequencing an addition, refactor, or rewrite. Remove de
 ---
 
 
-Read the adapter for your harness first (codex.md, claude-code.md, opencode.md) — the pstack docs/harness/ file for your harness. Resolve resources relative to this file's folder.
+Read the [OpenCode adapter](~/.config/opencode/pstack-opencode-adapter.md) first (in this repo: `adapters/pstack-opencode.md`). Resolve resources relative to this file's folder.
 # Subtract Before You Add
 
 When evolving a system, remove complexity first, then build. Default to subtraction.

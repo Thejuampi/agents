@@ -4,7 +4,7 @@ description: Guides users through pstack setup, /poteto-mode, and picking the sk
 ---
 
 
-pstack 0.15.51 for OpenCode. Read the [OpenCode adapter](C:/Users/Juan/.codex/pstack-codex-0.15.51/docs/harness/opencode.md) first. Canonical skill file [poteto-help](C:/Users/Juan/.codex/pstack-codex-0.15.51/skills/poteto-help/SKILL.md).
+pstack 0.15.51 for OpenCode. Read the [OpenCode adapter](~/.config/opencode/pstack-opencode-adapter.md) first (in this repo: `adapters/pstack-opencode.md`). Resolve resources relative to this file's folder.
 # Poteto help
 
 Use the local verification routes below for Codex. Cursor setup, model changes, publishing and remote playbooks are outside this port.

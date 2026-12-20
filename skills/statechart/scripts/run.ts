@@ -158,17 +158,21 @@ const runToFiles = (
   });
 
 function findTlc() {
-  const jar = path.normalize('G:/dev/caches/formal-tools/tlc-1.7.4/tla2tools.jar');
-  const java = path.normalize('G:/dev/jdks/jdk-28/bin/java.exe');
-  for (const [key, expected] of Object.entries({ TLA2TOOLS: jar, JAVA: java })) {
-    const value = process.env[key];
-    if (value && path.normalize(value).toLowerCase() !== expected.toLowerCase())
-      throw new Error(key + " must point to " + expected);
-  }
+  // Resolution order: TLA2TOOLS / JAVA env vars win when set; otherwise fall
+  // back to this machine's documented local paths. The jar is always
+  // SHA-256-pinned before use.
+  const jar = process.env.TLA2TOOLS
+    ? path.normalize(process.env.TLA2TOOLS)
+    : path.normalize('G:/dev/caches/formal-tools/tlc-1.7.4/tla2tools.jar');
+  const java = process.env.JAVA
+    ? path.normalize(process.env.JAVA)
+    : path.normalize('G:/dev/jdks/jdk-28/bin/java.exe');
+  if (!fs.existsSync(jar))
+    throw new Error("TLA2TOOLS does not point to an existing jar: " + jar);
   if (createHash("sha256").update(fs.readFileSync(jar)).digest("hex") !==
       '936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88')
     throw new Error("Unexpected TLC jar hash");
-  if (!fs.statSync(java).isFile()) throw new Error("Java is missing");
+  if (!fs.statSync(java).isFile()) throw new Error("Java is missing: " + java);
   return { jar, java };
 }
 

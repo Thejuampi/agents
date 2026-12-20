@@ -6,7 +6,7 @@ color: yellow
 ---
 
 
-Read the [OpenCode adapter](C:/Users/Juan/.codex/pstack-codex-0.15.51/docs/harness/opencode.md) first. Resolve resources from `C:/Users/Juan/.codex/pstack-codex-0.15.51/skills/poteto-mode/SKILL.md`.
+Read the [OpenCode adapter](~/.config/opencode/pstack-opencode-adapter.md) first (in this repo: `adapters/pstack-opencode.md`). Resolve resources relative to this file's folder.
 # Poteto mode
 
 Bundled skills live at `../<name>/SKILL.md` from this file, so put this file's absolute path in every `poteto-agent` prompt.

@@ -4,7 +4,7 @@ description: Use for multi-step changes, diagnostic workarounds, migrations and 
 ---
 
 
-Read the [OpenCode adapter](C:/Users/Juan/.codex/pstack-codex-0.15.51/docs/harness/opencode.md) first. Resolve resources from `C:/Users/Juan/.codex/pstack-codex-0.15.51/skills/principle-sequence-verifiable-units/SKILL.md`.
+Read the [OpenCode adapter](~/.config/opencode/pstack-opencode-adapter.md) first (in this repo: `adapters/pstack-opencode.md`). Resolve resources relative to this file's folder.
 # Sequence work into verifiable units
 
 Order work as small units that each end in a state you can check, and do not advance until the current one is green.

@@ -4,7 +4,7 @@ description: "Apply when facing a novel UI interaction or architectural decision
 ---
 
 
-Read the adapter for your harness first (codex.md, claude-code.md, opencode.md) — the pstack docs/harness/ file for your harness. Resolve resources relative to this file's folder.
+Read the [OpenCode adapter](~/.config/opencode/pstack-opencode-adapter.md) first (in this repo: `adapters/pstack-opencode.md`). Resolve resources relative to this file's folder.
 # Exhaust the Design Space
 
 It also applies to product design decisions where user experience depends on feel, not logic.

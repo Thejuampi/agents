@@ -4,7 +4,7 @@ description: Evaluate repository invariants with a real formal verification tool
 ---
 
 
-pstack 0.15.51 for OpenCode. Read the [OpenCode adapter](C:/Users/Juan/.codex/pstack-codex-0.15.51/docs/harness/opencode.md) first. Canonical skill file [formal-check](C:/Users/Juan/.codex/pstack-codex-0.15.51/skills/formal-check/SKILL.md).
+pstack 0.15.51 for OpenCode. Read the [OpenCode adapter](~/.config/opencode/pstack-opencode-adapter.md) first (in this repo: `adapters/pstack-opencode.md`). Resolve resources relative to this file's folder.
 # Formal check
 
 Find existing project verification skills and models. Use

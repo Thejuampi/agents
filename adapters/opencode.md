@@ -10,7 +10,7 @@ Run once inside this repo:
 make install-opencode
 ```
 
-This generates two things, both pure references (no content is copied):
+This generates name references for agents/commands (no prompt content is copied) plus a skills projection (skill folders are copied):
 
 - `.opencode/opencode.json` — one `agents` entry per `agents/*.md`, each with
   `prompt: "{file:../agents/<name>.md}"`. OpenCode reads the canonical file at load
@@ -23,6 +23,12 @@ This generates two things, both pure references (no content is copied):
 - `.opencode/commands/<name>.md` — a thin file whose body is just
   `@commands/<name>.md`. OpenCode inlines the canonical command text at execution
   time.
+- `.opencode/skills/<name>/` — projection of canonical `skills/` (the
+  `statechart` upstream test corpus under `scripts/test/` is excluded from
+  execution projections), plus `pstack-opencode-adapter.md` and
+  `skills/PSTACK-LICENSE.txt` copied alongside it. Re-running the installer
+  only replaces files it previously projected (per the manifest); unknown
+  local files under `.opencode/skills/` are preserved.
 
 Re-run `make sync-opencode` after editing `agents/*.md` or `commands/*.md`.
 Generated files are gitignored; `agents/` and `commands/` remain the single source
@@ -47,6 +53,8 @@ agent-configuration docs (`opencode.ai/docs/agents`) treat `permission` as the
 current mechanism and describe `tools` as the superseded one; `permission`
 already expresses everything this repo's roles need (per-tool-class allow/ask/deny
 plus `task`), so there is nothing left for a separate `tools` list to add.
+
+Legacy-field disclosure: generated entries still use the pre-V2 `prompt`/`permission` keys and tier-alias models (`opus`/`sonnet`) inherited from the base generator. The V2-native format (`system`, `permissions[]` action/resource/effect lists, `provider/model` ids) is authoritative in the personal config under `opencode/`; migrating the generator output is pending verification against an actually loaded agent (follow-up, not a migration blocker for this reference-only projection).
 
 ### `permission.task` — the identity rule, in config (F-7, task 5.1)
 

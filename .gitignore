@@ -2,6 +2,9 @@
 .opencode/opencode.json.bak
 .opencode/commands/
 .opencode/skills/
+__pycache__/
+*.pyc
+.inkling-relay-key
 .agents-sync/
 
 # E2E session artifacts

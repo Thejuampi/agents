@@ -4,21 +4,23 @@ description: "Check a TLA+ model of a system that moves between states, such as 
 ---
 
 
-pstack 0.15.51 for OpenCode. Read the [OpenCode adapter](C:/Users/Juan/.codex/pstack-codex-0.15.51/docs/harness/opencode.md) first. Canonical skill file [statechart](C:/Users/Juan/.codex/pstack-codex-0.15.51/skills/statechart/SKILL.md).
+pstack 0.15.51 for OpenCode. Read the [OpenCode adapter](~/.config/opencode/pstack-opencode-adapter.md) first (in this repo: `adapters/pstack-opencode.md`). Resolve resources relative to this file's folder.
 # Statechart
 
 Check a local TLA+ model with TLC and show the shortest counterexamples in Mermaid.
 
 ## Run on Windows
 
-Use a scratch folder on G: outside the project. Pick a new output directory.
+Use a scratch folder outside the project. Pick a new output directory.
 Use a reviewed view module only if needed. Run in PowerShell.
+
+Toolchain resolution, in order: `TLA2TOOLS` and `JAVA` environment variables win when set. When unset, the runner falls back to this machine's documented local paths below, then fails with exit 2 naming the missing tool. `node` is resolved from `PATH`. On this machine the fallback paths are `G:/dev/caches/formal-tools/tlc-1.7.4/tla2tools.jar` (pinned; its SHA-256 is verified before every run) and `G:/dev/jdks/jdk-28/bin/java.exe`; `G:/dev/tmp` is the local scratch root.
 
 ~~~powershell
 $env:TMP = $env:TEMP = 'G:/dev/tmp'
 $env:JAVA = 'G:/dev/jdks/jdk-28/bin/java.exe'
 $env:TLA2TOOLS = 'G:/dev/caches/formal-tools/tlc-1.7.4/tla2tools.jar'
-& 'G:/nodejs/node.exe' --disable-warning=ExperimentalWarning 'C:/Users/Juan/.codex/pstack-codex-0.15.51/skills/statechart/scripts/statechart.ts' SPEC.tla --config SPEC.cfg --out NEW_FOLDER
+& node --disable-warning=ExperimentalWarning './scripts/statechart.ts' SPEC.tla --config SPEC.cfg --out NEW_FOLDER
 $LASTEXITCODE
 ~~~
 

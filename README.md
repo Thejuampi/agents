@@ -24,7 +24,7 @@ One source of truth: Markdown under `agents/` and `commands/`. The Makefile only
 cd path\to\agents
 
 make list                    # agents + commands
-make install-personal        # Claude + Grok + Codex (recommended)
+make install-personal        # Claude + Grok + Codex + OpenCode (recommended)
 # after any edit to agents/ or commands/:
 make sync-personal
 ```
@@ -284,7 +284,7 @@ make install-opencode-global # personal: skills/ -> ~/.config/opencode/skills + 
 make list
 make help
 
-make verify-sync             # drift check: regenerated projections vs. live ~/.claude, ~/.grok, ~/.codex, ~/.agents — exits non-zero on drift, IN SYNC/DRIFT/NOT INSTALLED per harness
+make verify-sync             # drift check: regenerated projections vs. live ~/.claude, ~/.grok, ~/.codex, ~/.agents — exits non-zero on drift, IN SYNC/DRIFT/NOT INSTALLED per harness. OpenCode drift is checked separately by `skills/setup-pstack/scripts/verify-pstack.ps1` (not by verify-sync).
 ```
 
 | Harness | Personal install |

@@ -4,7 +4,7 @@ description: "Apply when you write, change, or keep a test. Assert what the code
 ---
 
 
-Read the [OpenCode adapter](C:/Users/Juan/.codex/pstack-codex-0.15.51/docs/harness/opencode.md) first. Resolve resources from `C:/Users/Juan/.codex/pstack-codex-0.15.51/skills/principle-test-behavior-not-implementation/SKILL.md`.
+Read the [OpenCode adapter](~/.config/opencode/pstack-opencode-adapter.md) first (in this repo: `adapters/pstack-opencode.md`). Resolve resources relative to this file's folder.
 # Test Behavior, Not Implementation
 
 A test is a claim about what users of the code can observe through its interface: return values, errors, state they can read back, and effects on outside systems. Private helpers, internal call order, and intermediate data are implementation.

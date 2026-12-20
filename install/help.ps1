@@ -22,7 +22,7 @@ Personal (all projects on this machine):
   make install-codex-global          -> ~/.codex/agents + ~/.agents/skills + ~/.codex/prompts
   make install-claude-global         -> ~/.claude/skills + ~/.claude/agents + ~/.claude/commands
   make install-grok-global           -> ~/.grok/skills (+ _playbook-agents refs)
-  make install-personal              -> codex-global + claude-global + grok-global  (recommended day-to-day)
+  make install-personal              -> codex-global + claude-global + grok-global + opencode-global  (recommended day-to-day)
   make sync-personal                 -> same as install-personal
 
 Other:
@@ -43,7 +43,7 @@ Native surfaces:
   grok      .grok/skills/*/SKILL.md
 
 Notes:
-  - Canonical source of truth: agents/*.md and commands/*.md
+  - Canonical source of truth: agents/*.md, commands/*.md and skills/ (personal OpenCode config in opencode/)
   - Re-run make sync-*-global after editing agents or commands
   - First Claude install that creates ~/.claude/agents may need a Claude Code restart
   - /e2e is the full multi-agent pipeline; see agents/orchestrator.md

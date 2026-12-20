@@ -4,7 +4,7 @@ description: Configure which models pstack uses per role and at what reasoning b
 ---
 
 
-Read the adapter for your harness first (codex.md, claude-code.md, opencode.md) — the pstack docs/harness/ file for your harness. Resolve resources relative to this file's folder.
+Read the [OpenCode adapter](~/.config/opencode/pstack-opencode-adapter.md) first (in this repo: `adapters/pstack-opencode.md`). Resolve resources relative to this file's folder.
 # Setup pstack
 
 Write the rule file for your harness, an always-applied rule that sets pstack's models per role. The adapter for your harness tells you the file and the format.

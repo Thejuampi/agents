@@ -1,10 +1,18 @@
 param(
   [string]$ConfigRoot = "$env:USERPROFILE\.config\opencode",
   [string]$AgentsRoot = "$env:USERPROFILE\.agents\skills",
-  [string]$CanonicalRoot = "$env:USERPROFILE\.codex\pstack-codex-0.15.51\skills",
-  [string]$AdapterPath = "$env:USERPROFILE\.codex\pstack-codex-0.15.51\docs\harness\opencode.md"
+  [string]$CanonicalRoot = "",
+  [string]$AdapterPath = ""
 )
 $ErrorActionPreference = 'Continue'
+# scripts/ -> setup-pstack/ -> skills/ -> repo root
+$repoRoot = Split-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) -Parent
+if (-not $CanonicalRoot) { $CanonicalRoot = Join-Path $repoRoot 'skills' }
+if (-not $AdapterPath) {
+  $installedAdapter = Join-Path $ConfigRoot 'pstack-opencode-adapter.md'
+  $AdapterPath = if (Test-Path $installedAdapter) { $installedAdapter } else { Join-Path $repoRoot 'adapters\pstack-opencode.md' }
+}
+
 $fails = @()
 function Fail($check, $where, $fix) {
   $script:fails += "[$check] $where -> $fix"
@@ -28,37 +36,51 @@ function Get-InvocationFields($path) {
 }
 
 $skillsRoot = Join-Path $ConfigRoot "skills"
-$canonicalNames = @(Get-ChildItem $CanonicalRoot -Directory -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Name)
-Write-Output "canonical pstack skills: $($canonicalNames.Count)"
+$canonicalNames = @()
+if (Test-Path $CanonicalRoot) {
+  $canonicalNames = @(Get-ChildItem $CanonicalRoot -Directory | Where-Object { Test-Path (Join-Path $_.FullName 'SKILL.md') } | Select-Object -ExpandProperty Name)
+}
+Write-Output "canonical skills (repo): $($canonicalNames.Count) at $CanonicalRoot"
+if ($canonicalNames.Count -eq 0) {
+  Fail "canonical-root" "no skills with SKILL.md under $CanonicalRoot" "point -CanonicalRoot at the repo skills/ tree (or run from a repo clone); an empty canonical set can never pass"
+}
+if (-not (Test-Path $skillsRoot)) {
+  Fail "single-owner" "installed skills root missing: $skillsRoot" "run make install-opencode-global from the agents repo"
+}
 
-# 1. Single owner: installed in ConfigRoot/skills, absent from shared .agents
-$missing = @($canonicalNames | Where-Object { -not (Test-Path (Join-Path $skillsRoot "$_\SKILL.md")) })
+# Pstack set: manifest shipped in the repo when present, else all canonical names
+$manifestPath = Join-Path $CanonicalRoot 'pstack-manifest.txt'
+$pstackNames = if (Test-Path $manifestPath) { @(Get-Content $manifestPath | Where-Object { $_.Trim() }) } else { $canonicalNames }
+Write-Output "pstack skills tracked: $($pstackNames.Count)"
+
+# 1. Single owner: pstack skills installed from repo, absent from shared .agents
+$missing = @($pstackNames | Where-Object { -not (Test-Path (Join-Path $skillsRoot "$_\SKILL.md")) })
 if ($missing.Count -gt 0) {
-  Fail "single-owner" "$($missing.Count) skills missing under $skillsRoot (first: $($missing[0..([Math]::Min(4,$missing.Count-1))] -join ', '))" "copy the canonical skill folders into ~/.config/opencode/skills"
-} else { Write-Output "PASS [single-owner] all canonical skills present in $skillsRoot" }
-$dual = @($canonicalNames | Where-Object { Test-Path (Join-Path $AgentsRoot $_) })
+  Fail "single-owner" "$($missing.Count) pstack skills missing under $skillsRoot (first: $($missing[0..([Math]::Min(4,$missing.Count-1))] -join ', '))" "copy the canonical skill folders into ~/.config/opencode/skills (make install-opencode-global)"
+} else { Write-Output "PASS [single-owner] all pstack skills present in $skillsRoot" }
+$dual = @($pstackNames | Where-Object { Test-Path (Join-Path $AgentsRoot $_) })
 if ($dual.Count -gt 0) {
   Fail "single-owner" "also present in shared $AgentsRoot`: $($dual -join ', ')" "delete the ~/.agents/skills copies; ~/.config/opencode/skills is the only OpenCode source"
 } else { Write-Output "PASS [single-owner] no pstack copies in $AgentsRoot" }
 
-# 2. Headers must point at the OpenCode adapter, not Codex
+# 2. Headers must not reference a private port checkout or the Codex adapter
 $headerBad = @()
 if (Test-Path $skillsRoot) {
   Get-ChildItem $skillsRoot -Directory | ForEach-Object {
     $f = Join-Path $_.FullName "SKILL.md"
     if (Test-Path $f) {
       $head = (Get-Content $f -TotalCount 15) -join "`n"
-      if ($head -match 'docs/harness/codex\.md' -or $head -match '\[Codex adapter\]') { $headerBad += $f }
+      if ($head -match 'pstack-codex' -or $head -match 'docs/harness/codex\.md' -or $head -match '\[Codex adapter\]') { $headerBad += $f }
     }
   }
 }
 if ($headerBad.Count -gt 0) {
-  Fail "adapter-header" "$($headerBad.Count) files (first: $($headerBad[0]))" "point the header at docs/harness/opencode.md (OpenCode adapter)"
-} else { Write-Output "PASS [adapter-header] no Codex-adapter headers in installed skills" }
+  Fail "adapter-header" "$($headerBad.Count) files (first: $($headerBad[0]))" "point headers at the distributed pstack OpenCode adapter (~/.config/opencode/pstack-opencode-adapter.md); resolve resources relative to the skill folder"
+} else { Write-Output "PASS [adapter-header] no private-port or Codex-adapter headers in installed skills" }
 
-# 3. Invocation frontmatter must match canonical (no autoinvoke overrides)
+# 3. Invocation frontmatter must match the repo canonical copy
 $invBad = @()
-foreach ($name in $canonicalNames) {
+foreach ($name in $pstackNames) {
   $inst = Join-Path $skillsRoot "$name\SKILL.md"
   $canon = Join-Path $CanonicalRoot "$name\SKILL.md"
   if ((Test-Path $inst) -and (Test-Path $canon)) {
@@ -68,8 +90,8 @@ foreach ($name in $canonicalNames) {
   }
 }
 if ($invBad.Count -gt 0) {
-  Fail "invocation-fields" "$($invBad[0])" "restore canonical invocation fields (preserve disable-model-invocation); invoke skills as @<id>, never override autoinvoke or shim a slash command"
-} else { Write-Output "PASS [invocation-fields] frontmatter invocation fields match canonical" }
+  Fail "invocation-fields" "$($invBad[0])" "restore canonical invocation fields (preserve disable-model-invocation); edit skills in the repo and reinstall, invoke skills as @<id>"
+} else { Write-Output "PASS [invocation-fields] installed invocation fields match repo canonical" }
 
 # 4. No command shims named after skills
 $cmdRoot = Join-Path $ConfigRoot "commands"
@@ -81,19 +103,19 @@ if ($shims.Count -gt 0) {
   Fail "command-shim" "$($shims -join ', ')" "delete the shim file; the slash menu lists commands and skills are invoked as @<id>"
 } else { Write-Output "PASS [command-shim] no skill-named command shims" }
 
-# 5. Adapter must prescribe the single owner location
-if (Test-Path $AdapterPath) {
+# 5. Adapter must exist and prescribe the single-owner location
+if (-not (Test-Path $AdapterPath)) {
+  Fail "adapter-path" $AdapterPath "ship adapters/pstack-opencode.md in the repo and install it (make install-opencode-global copies it to ~/.config/opencode/pstack-opencode-adapter.md)"
+} else {
   $adapter = Get-Content $AdapterPath -Raw
   if ($adapter -match 'skills live in `~/.agents/skills`') {
     Fail "adapter-path" $AdapterPath "change Paths to prescribe ~/.config/opencode/skills as the OpenCode pstack location"
   } elseif ($adapter -notmatch '~/.config/opencode/skills') {
     Fail "adapter-path" $AdapterPath "state ~/.config/opencode/skills as the OpenCode pstack location"
   } else { Write-Output "PASS [adapter-path] adapter prescribes ~/.config/opencode/skills" }
-} else {
-  Fail "adapter-path" $AdapterPath "adapter file missing; restore docs/harness/opencode.md in the pstack port"
 }
 
-# 6. pstack-models.md format (setup-pstack defaults:3 shape)
+# 6. pstack-models.md format (setup-pstack defaults: 3 shape)
 $modelsPath = Join-Path $ConfigRoot "pstack-models.md"
 if (-not (Test-Path $modelsPath)) {
   Fail "models-format" $modelsPath "run setup-pstack for OpenCode (writes ~/.config/opencode/pstack-models.md)"
