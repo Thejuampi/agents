@@ -2,6 +2,7 @@
 .opencode/opencode.json.bak
 .opencode/commands/
 .opencode/skills/
+.opencode/pstack-opencode-adapter.md
 __pycache__/
 *.pyc
 .inkling-relay-key
